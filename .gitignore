@@ -1,0 +1,26 @@
+# installed or built on each computer
+node_modules/
+/dist/
+
+# speech-to-text engine and model (see README.md)
+/engine/
+
+# test media, notes, logs
+/testmedia/
+/docs/
+*.log
+
+# your own videos, projects and exports
+*.mp4
+*.mov
+*.mkv
+*.wav
+*.mp3
+*.reelproj
+
+# keys and settings: never commit these
+.env
+.env.*
+cleanvoice.json
+gemini.json
+.claude/
