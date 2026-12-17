@@ -273,7 +273,7 @@ export function App() {
 
   return (
     <div className="app" style={{ ['--tl-h' as any]: `${layout.timeline}px` }}
-      onDragOver={(e) => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); setDropping(true); } }}
+      onDragOver={(e) => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); setDropping(!(e.target as Element).closest('.sc-drop')); } }}
       onDragLeave={(e) => { if (e.currentTarget === e.target) setDropping(false); }}
       onDrop={(e) => { if (e.dataTransfer.files.length) { setDropping(false); if (e.isDefaultPrevented()) return; /* the timeline took it */ e.preventDefault(); void importFiles([...e.dataTransfer.files]); } }}>
       <header className="titlebar">

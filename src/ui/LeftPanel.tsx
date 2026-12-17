@@ -8,8 +8,9 @@ import { autoCaptions } from '../engine/captions';
 import { mediaDrag } from './dragMedia';
 import { addMaterialToTimeline, addMaterialsInOrder, addText, applyLook, autoSfx, insertSfx, setTransition, sfxCredits, toggleExtractAudio } from './actions';
 import { Icon } from './Icon';
+import { StyleTab } from './StyleTab';
 
-type Tab = 'media' | 'audio' | 'text' | 'stickers' | 'effects' | 'transitions' | 'filters' | 'adjustment';
+type Tab = 'media' | 'audio' | 'text' | 'stickers' | 'effects' | 'transitions' | 'filters' | 'adjustment' | 'style';
 const TABS: { id: Tab; icon: string; label: string; subs: string[] }[] = [
   { id: 'media', icon: 'media', label: 'Media', subs: ['Import', 'Videos', 'Images'] },
   { id: 'audio', icon: 'audio', label: 'Audio', subs: ['Your audio', 'Sound effects', 'Extract audio'] },
@@ -19,11 +20,12 @@ const TABS: { id: Tab; icon: string; label: string; subs: string[] }[] = [
   { id: 'transitions', icon: 'transitions', label: 'Transitions', subs: ['Transitions'] },
   { id: 'filters', icon: 'filters', label: 'Filters', subs: ['Filters'] },
   { id: 'adjustment', icon: 'adjust', label: 'Adjustment', subs: ['Customized'] },
+  { id: 'style', icon: 'style', label: 'Copy style', subs: ['New style', 'Saved styles'] },
 ];
 
 export function LeftPanel() {
   const [tab, setTab] = useState<Tab>('media');
-  const [sub, setSub] = useState<Record<Tab, number>>({ media: 0, audio: 0, text: 0, stickers: 0, effects: 0, transitions: 0, filters: 0, adjustment: 0 });
+  const [sub, setSub] = useState<Record<Tab, number>>({ media: 0, audio: 0, text: 0, stickers: 0, effects: 0, transitions: 0, filters: 0, adjustment: 0, style: 0 });
   const t = TABS.find((x) => x.id === tab)!;
   const si = sub[tab];
   return (
@@ -50,6 +52,7 @@ export function LeftPanel() {
           {tab === 'transitions' && <TransitionsTab />}
           {tab === 'filters' && <LooksTab />}
           {tab === 'adjustment' && <AdjustmentTab />}
+          {tab === 'style' && <StyleTab saved={si === 1} />}
         </div>
       </div>
     </section>

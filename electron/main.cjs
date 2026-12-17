@@ -967,6 +967,23 @@ ipcMain.handle('claude:run', (e, { prompt, cwd, sessionId, systemPrompt }) => {
   return true;
 });
 
+// ----- Copy style: a style card from a sample video (electron/copystyle.cjs) -----
+let _styles = null;
+const styles = () => (_styles ??= require('./copystyle.cjs')({ userData: app.getPath('userData'), env: claudeEnv, findClaude, download: () => LINK({ userData: app.getPath('userData'), ffmpeg: FFMPEG }) }));
+app.on('before-quit', () => { if (_styles) _styles.stop(); });
+const styleProgress = (e) => (p) => { if (!e.sender.isDestroyed()) e.sender.send('style:progress', p); };
+ipcMain.handle('style:pick', async () => {
+  const r = await dialog.showOpenDialog(win, { title: 'Choose a sample video', properties: ['openFile'], filters: [{ name: 'Video', extensions: ['mp4', 'mov', 'm4v', 'webm', 'mkv'] }] });
+  return r.canceled ? null : r.filePaths[0];
+});
+ipcMain.handle('style:list', () => styles().list());
+ipcMain.handle('style:get', (_e, id) => styles().get(id));
+ipcMain.handle('style:measure', (e, o) => styles().measure(o, styleProgress(e)));
+ipcMain.handle('style:read', (e, id) => styles().read(id, styleProgress(e)));
+ipcMain.handle('style:stop', () => { styles().stop(); return true; });
+ipcMain.handle('style:open', (_e, id) => shell.openPath(styles().dirOf(id)));
+ipcMain.handle('style:delete', async (_e, id) => { await shell.trashItem(styles().dirOf(id)); return true; });
+
 // one window at a time: opening the app again brings the running one to the front
 // one taskbar button: the pinned shortcut carries the same ID
 if (process.platform === 'win32') app.setAppUserModelId('TechyBoyCharan.ReelStudio');

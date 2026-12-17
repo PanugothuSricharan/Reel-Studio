@@ -1,0 +1,110 @@
+<!doctype html>
+<!--
+  The example video, a HyperFrames composition. It starts as a plain working sample (a stand-in for the person, a title,
+  a number, a list) so it renders from the first minute. Rewrite all of it in the copied style: the palette, the type,
+  the layout, the way things arrive and leave.
+
+  The rules that keep it rendering:
+  - Every timed element has class="clip", data-start and data-duration (seconds), and shows from start to start + duration.
+  - Animate a CHILD of a .clip (here: .in), never the .clip itself, and never tween display or visibility.
+  - Never put a CSS transform on an element GSAP moves (centre with flex on the parent instead).
+  - No Math.random, Date.now, timers or network fetches: every frame is a function of the timeline's time.
+  - The root's data-duration is the video's length (20 s at most in this kit).
+  - Pictures and font files go in example/assets/ and are written "assets/...". These fonts work by name with nothing to
+    add: Inter, Montserrat, Outfit, Nunito, Oswald, League Gothic, Archivo Black, Space Mono, IBM Plex Mono, JetBrains Mono,
+    EB Garamond, Playfair Display, Source Code Pro, Roboto, Open Sans, Lato, Poppins. Any other font needs an @font-face
+    pointing at its file in assets/fonts/.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width={{W}}, height={{H}}" />
+<title>example</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  :root {
+    --bg: #101114;          /* the page or canvas colour */
+    --ink: #F4F4F2;         /* the main type colour */
+    --accent: #F2D13C;      /* the one colour that points at things */
+    --card: #1C1E23;
+    --head: 'Inter', sans-serif;
+    --body: 'Inter', sans-serif;
+    --u: calc({{H}}px / 1080); /* one design unit: sizes written as N * var(--u) look the same on any frame */
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); }
+  #root { position: relative; width: {{W}}px; height: {{H}}px; overflow: hidden; background: var(--bg); font-family: var(--body); color: var(--ink); }
+  .fill { position: absolute; inset: 0; }
+  .center { display: flex; align-items: center; justify-content: center; }
+
+  /* the stand-in for the person: the example never uses anyone's real footage */
+  /* restyle it to sit in the copied look (a brighter room, a coloured wall), but keep it a stand-in */
+  #stand-in .in { position: absolute; inset: 0; background:
+      radial-gradient(circle at 16% 30%, rgba(255,214,150,0.32) 0, rgba(255,214,150,0) calc(170 * var(--u))),
+      radial-gradient(circle at 84% 18%, rgba(255,226,180,0.26) 0, rgba(255,226,180,0) calc(140 * var(--u))),
+      linear-gradient(180deg, #4A3F37 0%, #2E2723 70%, #221D1A 100%); }
+  #stand-in .head { position: absolute; left: 50%; top: 22%; width: calc(230 * var(--u)); height: calc(290 * var(--u)); margin-left: calc(-115 * var(--u)); border-radius: 50%; background: #6E5A4C; filter: blur(calc(3 * var(--u))); }
+  #stand-in .body { position: absolute; left: 50%; top: 52%; width: calc(620 * var(--u)); height: 70%; margin-left: calc(-310 * var(--u)); border-radius: calc(300 * var(--u)) calc(300 * var(--u)) 0 0; background: #6E5A4C; filter: blur(calc(3 * var(--u))); }
+  #stand-in .label { position: absolute; left: 0; right: 0; bottom: 8%; text-align: center; font: 700 calc(26 * var(--u)) var(--body); letter-spacing: 0.22em; color: rgba(255,255,255,0.5); }
+
+  #title .in { padding: calc(28 * var(--u)) calc(48 * var(--u)); background: var(--card); border-radius: calc(18 * var(--u)); font: 900 calc(92 * var(--u)) var(--head); letter-spacing: -0.02em; }
+  #title .in b { color: var(--accent); }
+  #stat .in { display: flex; flex-direction: column; align-items: center; gap: calc(8 * var(--u)); }
+  #stat .num { font: 900 calc(260 * var(--u)) var(--head); line-height: 0.9; color: var(--accent); }
+  #stat .what { font: 700 calc(40 * var(--u)) var(--body); letter-spacing: 0.08em; text-transform: uppercase; }
+  #list .in { display: flex; flex-direction: column; gap: calc(22 * var(--u)); padding: calc(44 * var(--u)) calc(56 * var(--u)); background: var(--card); border-radius: calc(22 * var(--u)); }
+  #list .row { display: flex; align-items: center; gap: calc(22 * var(--u)); font: 700 calc(56 * var(--u)) var(--body); }
+  #list .dot { width: calc(22 * var(--u)); height: calc(22 * var(--u)); border-radius: 50%; background: var(--accent); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="example" data-width="{{W}}" data-height="{{H}}" data-fps="{{FPS}}" data-rate="{{RATE}}" data-start="0" data-duration="{{DURATION}}" data-shape="{{SHAPE}}">
+
+  <div id="stand-in" class="clip fill" data-start="0" data-duration="{{DURATION}}" data-track-index="0" style="z-index:0">
+    <div class="in"><div class="body"></div><div class="head"></div><div class="label">YOU, TALKING HERE</div></div>
+  </div>
+
+  <div id="title" class="clip fill center" data-start="{{B1S}}" data-duration="{{B1D}}" data-track-index="1" style="z-index:5">
+    <div class="in">Copy <b>any</b> style</div>
+  </div>
+
+  <div id="stat" class="clip fill center" data-start="{{B2S}}" data-duration="{{B2D}}" data-track-index="1" style="z-index:5">
+    <div class="in"><div class="num">0</div><div class="what">stills read</div></div>
+  </div>
+
+  <div id="list" class="clip fill center" data-start="{{B3S}}" data-duration="{{B3D}}" data-track-index="1" style="z-index:5">
+    <div class="in">
+      <div class="row"><span class="dot"></span><span>Paste a video</span></div>
+      <div class="row"><span class="dot"></span><span>Read the style</span></div>
+      <div class="row"><span class="dot"></span><span>Make something new</span></div>
+    </div>
+  </div>
+
+</div>
+<script>
+  // one paused timeline for the whole example; every tween is placed at an absolute time in seconds
+  const tl = gsap.timeline({ paused: true });
+  const B1 = [{{B1S}}, {{B1D}}], B2 = [{{B2S}}, {{B2D}}], B3 = [{{B3S}}, {{B3D}}];
+
+  // a number that counts up: count('#stat .num', 0, 720, start, seconds, (v) => '$' + Math.round(v))
+  function count(sel, from, to, at, dur, fmt = (v) => Math.round(v).toLocaleString('en-US'), ease = 'power2.out') {
+    const el = document.querySelector(sel), s = { v: from };
+    el.textContent = fmt(from);
+    tl.fromTo(s, { v: from }, { v: to, duration: dur, ease, onUpdate: () => { el.textContent = fmt(s.v); } }, at);
+  }
+
+  tl.fromTo('#title .in', { y: 80, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: 'power3.out' }, B1[0]);
+  tl.to('#title .in', { y: -40, opacity: 0, duration: 0.25, ease: 'power2.in' }, B1[0] + B1[1] - 0.3);
+
+  tl.fromTo('#stat .in', { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4, ease: 'back.out(2)' }, B2[0]);
+  count('#stat .num', 0, 720, B2[0] + 0.1, 1.2);
+  tl.to('#stat .in', { scale: 0.9, opacity: 0, duration: 0.25, ease: 'power2.in' }, B2[0] + B2[1] - 0.3);
+
+  tl.fromTo('#list .in', { x: -60, opacity: 0 }, { x: 0, opacity: 1, duration: 0.35, ease: 'power3.out' }, B3[0]);
+  tl.fromTo('#list .row', { x: -30, opacity: 0 }, { x: 0, opacity: 1, duration: 0.3, ease: 'power2.out', stagger: 0.45 }, B3[0] + 0.3);
+
+  window.__timelines = window.__timelines || {};
+  window.__timelines['example'] = tl;
+</script>
+</body>
+</html>

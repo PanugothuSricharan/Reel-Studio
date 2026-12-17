@@ -206,8 +206,9 @@ Each person uses **their own** account. Nobody's key or login is in this reposit
 | Cleanvoice AI | Cleans a voice automatically | Your own API key from [cleanvoice.ai](https://cleanvoice.ai), pasted in the **Audio** tab |
 | Sound effects | Finds free sounds on Openverse | Only internet |
 | Claude panel | Edits the timeline when you ask in chat | A Claude plan that includes Claude Code, and `winget install -e --id Anthropic.ClaudeCode`. Then sign in from the panel |
+| Copy style | Studies a sample video and writes a style card | The same Claude sign-in |
 
-The first two upload the sound of the clip you choose. The Claude panel sends your message and the project details to Claude.
+Adobe Podcast and Cleanvoice upload the sound of the clip you choose. The Claude panel sends your message and the project details to Claude. Copy style sends stills of the sample video to Claude.
 
 ---
 
@@ -220,6 +221,15 @@ The first two upload the sound of the clip you choose. The Claude panel sends yo
 5. For captions, open **Text → Auto captions → Generate captions**.
 6. Check the volume bar beside the timeline. **Set whole video to -14** gives a good level for Instagram and YouTube.
 7. Press `Ctrl+E` to export.
+
+### Copy the style of a video you like
+
+1. Open the **Copy style** tab.
+2. Drop a sample video in the box, or paste its link. Up to 1 minute of it is studied. Use **Start at** to pick the part.
+3. The cuts, colours and stills appear first. They are measured on your computer.
+4. Claude then looks at the stills and writes the style card: colours, fonts, motion, pace, layout and signature moves. This takes a few minutes.
+
+Every style is kept under **Saved styles**. Copy style reads a style. It does not change your timeline.
 
 ### Useful shortcuts
 
@@ -317,4 +327,4 @@ Optional environment variables: `RS_PROJECTS_DIR` (projects folder) and `RS_ENGI
 
 ## Credits
 
-The fonts Inter, Cormorant Garamond and Bodoni Moda are under the SIL Open Font License. The licence texts are in `electron/assets/fonts`. Speech-to-text uses [whisper.cpp](https://github.com/ggml-org/whisper.cpp).
+The fonts Inter, Cormorant Garamond and Bodoni Moda are under the SIL Open Font License. The licence texts are in `electron/assets/fonts`. Speech-to-text uses [whisper.cpp](https://github.com/ggml-org/whisper.cpp). Copy style uses [claude-copy-style](https://github.com/jasonc00person/claude-copy-style) by Jason Cooperson (MIT, see `electron/copystyle/LICENSE`).

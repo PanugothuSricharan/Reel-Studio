@@ -55,6 +55,7 @@ const P: Record<string, string> = {
   slip: 'M3 7h18v10H3z M8 12h8 M10 10l-2 2 2 2 M14 10l2 2-2 2',
   slide: 'M3 8v8 M21 8v8 M7 7h10v10H7z M3 12h2 M19 12h2',
   thumbs: 'M3 6h5v5H3z M10 6h5v5h-5z M17 6h4v5h-4z M3 15h18 M3 18h12',
+  style: 'M4 4h10v6H4z M14 7h5v5h-8v3 M9.5 15h3v6h-3z',
   search: 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13z M15.5 15.5L20 20',
   grid: 'M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z',
   list: 'M4 6h16 M4 12h16 M4 18h16',

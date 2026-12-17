@@ -5,7 +5,23 @@ import { useStore } from './model/store';
 
 interface Probe { path: string; name: string; kind: MediaKind | 'unknown'; duration: number; width: number; height: number; fps: number; hasAudio: boolean; created?: number }
 export interface ProjectInfo { path: string; name: string; duration: number; clips: number; width: number; height: number; size: number; modified: number; created: number; opened: number; cover: string | null }
+/** A studied sample video (Copy style). card = Claude's style card, in markdown. */
+export interface StyleInfo {
+  id: string; dir: string; sheets: string[]; card: string | null;
+  info: { from: number; seconds: number; width: number; height: number; fps: number; shape: string } | null;
+  cuts: { count: number; per_minute: number; average_shot: number; shortest: number; longest: number } | null;
+  colors: { main: { hex: string; share: number }[]; accents: { hex: string; share: number }[] } | null;
+}
 interface Bridge {
+  stylePick(): Promise<string | null>;
+  styleList(): Promise<{ id: string; hasCard: boolean; made: number }[]>;
+  styleGet(id: string): Promise<StyleInfo>;
+  styleMeasure(o: { src: string; from?: string }): Promise<StyleInfo>;
+  styleRead(id: string): Promise<StyleInfo>;
+  styleStop(): Promise<boolean>;
+  styleOpen(id: string): Promise<string>;
+  styleDelete(id: string): Promise<boolean>;
+  onStyleProgress(cb: (p: { text: string; pct?: number }) => void): () => void;
   pickMedia(): Promise<string[]>;
   probe(p: string): Promise<Probe>;
   waveform(p: string): Promise<string | null>;
